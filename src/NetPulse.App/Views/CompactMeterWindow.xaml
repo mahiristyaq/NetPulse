@@ -1,0 +1,101 @@
+<Window x:Class="NetPulse.App.Views.CompactMeterWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="NetPulse Meter"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        MouseLeftButtonDown="OnMouseLeftButtonDown"
+        MouseLeftButtonUp="OnMouseLeftButtonUp"
+        MouseMove="OnMouseMove"
+        MouseRightButtonUp="OnMouseRightButtonUp">
+
+    <Grid x:Name="RootGrid"
+          Background="{x:Null}"
+          Opacity="{Binding MeterOpacity}"
+          Cursor="Hand"
+          SnapsToDevicePixels="True">
+
+        <!-- Stacked Modes (A, B, D) -->
+        <StackPanel Orientation="Horizontal"
+                    VerticalAlignment="Center"
+                    Visibility="{Binding IsStackedMode, Converter={StaticResource BoolToVis}}">
+            <!-- Optional Minimal Connection Indicator -->
+            <Ellipse x:Name="StatusDotStacked"
+                     Width="5" Height="5"
+                     Margin="0,0,5,0"
+                     VerticalAlignment="Center"
+                     Fill="{DynamicResource SuccessBrush}"
+                     Visibility="{Binding ShowConnectionIndicator, Converter={StaticResource BoolToVis}}"/>
+
+            <StackPanel Orientation="Vertical" VerticalAlignment="Center">
+                <!-- Download Row -->
+                <StackPanel Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Visibility="{Binding ShowDownload, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="↓ "
+                               FontFamily="{Binding MeterFontFamily}"
+                               FontSize="{Binding MeterFontSize}"
+                               FontWeight="SemiBold"
+                               Foreground="{Binding DownloadBrush}"
+                               Visibility="{Binding ShowLabels, Converter={StaticResource BoolToVis}}"/>
+                    <TextBlock Text="{Binding DownloadNumber}"
+                               FontFamily="{Binding MeterFontFamily}"
+                               FontSize="{Binding MeterFontSize}"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TaskbarTextPrimaryBrush}"/>
+                    <TextBlock Text="{Binding DownloadUnit, StringFormat=' {0}'}"
+                               FontFamily="{Binding MeterFontFamily}"
+                               FontSize="{Binding MeterFontSize}"
+                               Foreground="{DynamicResource TaskbarTextSecondaryBrush}"
+                               Visibility="{Binding ShowUnits, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+
+                <!-- Upload Row -->
+                <StackPanel Orientation="Horizontal"
+                            VerticalAlignment="Center"
+                            Visibility="{Binding ShowUpload, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="↑ "
+                               FontFamily="{Binding MeterFontFamily}"
+                               FontSize="{Binding MeterFontSize}"
+                               FontWeight="SemiBold"
+                               Foreground="{Binding UploadBrush}"
+                               Visibility="{Binding ShowLabels, Converter={StaticResource BoolToVis}}"/>
+                    <TextBlock Text="{Binding UploadNumber}"
+                               FontFamily="{Binding MeterFontFamily}"
+                               FontSize="{Binding MeterFontSize}"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource TaskbarTextPrimaryBrush}"/>
+                    <TextBlock Text="{Binding UploadUnit, StringFormat=' {0}'}"
+                               FontFamily="{Binding MeterFontFamily}"
+                               FontSize="{Binding MeterFontSize}"
+                               Foreground="{DynamicResource TaskbarTextSecondaryBrush}"
+                               Visibility="{Binding ShowUnits, Converter={StaticResource BoolToVis}}"/>
+                </StackPanel>
+            </StackPanel>
+        </StackPanel>
+
+        <!-- Single-Line Mode (C) -->
+        <StackPanel Orientation="Horizontal"
+                    VerticalAlignment="Center"
+                    Visibility="{Binding IsSingleLineMode, Converter={StaticResource BoolToVis}}">
+            <Ellipse x:Name="StatusDotSingle"
+                     Width="5" Height="5"
+                     Margin="0,0,5,0"
+                     VerticalAlignment="Center"
+                     Fill="{DynamicResource SuccessBrush}"
+                     Visibility="{Binding ShowConnectionIndicator, Converter={StaticResource BoolToVis}}"/>
+            <TextBlock Text="{Binding SingleLineText}"
+                       FontFamily="{Binding MeterFontFamily}"
+                       FontSize="{Binding MeterFontSize}"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource TaskbarTextPrimaryBrush}"
+                       VerticalAlignment="Center"/>
+        </StackPanel>
+    </Grid>
+</Window>

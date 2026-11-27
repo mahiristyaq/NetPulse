@@ -1,0 +1,29 @@
+{
+  "currentVersion": "1.0.0",
+  "latestVersion": "1.0.0",
+  "releaseDate": "2026-11-27",
+  "downloadUrl": "https://github.com/mahiristyaq/NetPulse/releases/latest",
+  "releaseNotes": {
+    "summary": "Initial production release of NetPulse.mir — native Windows 11 real-time internet speed meter.",
+    "newFeatures": [
+      "Fully transparent, borderless taskbar-adjacent speed meter with 4 layout modes",
+      "Real-time Windows 11 Dark/Light taskbar theme detection",
+      "Compact popup dashboard with live speed graph and session/daily/monthly statistics",
+      "SQLite-backed smart history retention (24h raw, 7d hourly, 90d daily, 12m monthly, persistent peaks)"
+    ],
+    "improvements": [
+      "Per-Monitor V2 DPI scaling and multi-monitor taskbar positioning",
+      "Low-overhead PeriodicTimer monitoring with sleep/wake baseline recovery"
+    ],
+    "bugFixes": [
+      "Prevented taskbar Z-order overlap when clicking the Windows taskbar"
+    ]
+  },
+  "releaseHistory": [
+    {
+      "version": "1.0.0",
+      "releaseDate": "2026-11-27",
+      "summary": "Initial production release of NetPulse.mir Speed Meter."
+    }
+  ]
+}
