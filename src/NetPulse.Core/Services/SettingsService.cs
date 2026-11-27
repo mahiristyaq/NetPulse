@@ -113,6 +113,11 @@ public sealed class SettingsService : ISettingsService
         {
             s.FontFamily = "Segoe UI Variable";
         }
+        if (string.IsNullOrWhiteSpace(s.UpdateManifestUrl) ||
+            s.UpdateManifestUrl.Contains("mahir-istyaq-raihan/NetPulse", StringComparison.OrdinalIgnoreCase))
+        {
+            s.UpdateManifestUrl = "https://raw.githubusercontent.com/mahiristyaq/NetPulse/main/version.json";
+        }
         return s;
     }
 }
