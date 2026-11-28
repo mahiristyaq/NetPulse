@@ -111,7 +111,6 @@ public partial class App : Application
         }
 
         _meterWindow = new CompactMeterWindow(stateVm, settingsService, posService);
-        _dashboardPopup = new DashboardPopupWindow(stateVm, settingsService, posService);
         _trayService = _services.GetRequiredService<TrayIconService>();
 
         WireEvents(settingsService, monitor, history, themeService, stateVm, startupService, logger);
@@ -141,6 +140,14 @@ public partial class App : Application
         _taskbarWatchTimer.Start();
 
         StartPeriodicUpdateChecks(_services.GetRequiredService<IUpdateService>(), settingsService);
+
+        _ = Task.Delay(TimeSpan.FromSeconds(4)).ContinueWith(_ =>
+        {
+            if (!_isExiting)
+            {
+                Dispatcher.BeginInvoke(MemoryOptimizer.TrimWorkingSet);
+            }
+        }, TaskScheduler.Default);
 
         logger.Info("NetPulse started successfully.");
     }
@@ -219,9 +226,6 @@ public partial class App : Application
         _meterWindow.TogglePauseRequested += (_, _) => TogglePause(monitor, stateVm, settingsService);
         _meterWindow.HideMeterRequested += (_, _) => _meterWindow.Hide();
 
-        _dashboardPopup!.OpenHistoryRequested += (_, _) => OpenHistory();
-        _dashboardPopup.OpenSettingsRequested += (_, _) => OpenSettings();
-
         _trayService!.ToggleMeterRequested += (_, _) => ToggleMeterVisibility(settingsService);
         _trayService.OpenDashboardRequested += (_, _) => ToggleDashboard();
         _trayService.OpenHistoryRequested += (_, _) => OpenHistory();
@@ -286,7 +290,24 @@ public partial class App : Application
 
     private void ToggleDashboard()
     {
-        if (_dashboardPopup is null) return;
+        if (_services is null) return;
+        if (_dashboardPopup is null)
+        {
+            _dashboardPopup = new DashboardPopupWindow(
+                _services.GetRequiredService<AppStateViewModel>(),
+                _services.GetRequiredService<ISettingsService>(),
+                _services.GetRequiredService<TaskbarPositionService>());
+            _dashboardPopup.OpenHistoryRequested += (_, _) => OpenHistory();
+            _dashboardPopup.OpenSettingsRequested += (_, _) => OpenSettings();
+            _dashboardPopup.IsVisibleChanged += (_, args) =>
+            {
+                if (args.NewValue is false && !_isExiting)
+                {
+                    MemoryOptimizer.TrimWorkingSet();
+                }
+            };
+        }
+
         if (_dashboardPopup.IsVisible)
         {
             _dashboardPopup.Hide();
@@ -308,7 +329,11 @@ public partial class App : Application
                 _services.GetRequiredService<ISettingsService>(),
                 _services.GetRequiredService<AppStateViewModel>(),
                 _services.GetRequiredService<ThemeService>());
-            _historyWindow.Closed += (_, _) => _historyWindow = null;
+            _historyWindow.Closed += (_, _) =>
+            {
+                _historyWindow = null;
+                if (!_isExiting) MemoryOptimizer.TrimWorkingSet();
+            };
             _historyWindow.Show();
         }
         else
@@ -333,7 +358,11 @@ public partial class App : Application
                 () => _meterWindow?.ApplySettingsAndReposition());
 
             _settingsWindow = new SettingsWindow(vm, _services.GetRequiredService<ThemeService>());
-            _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+            _settingsWindow.Closed += (_, _) =>
+            {
+                _settingsWindow = null;
+                if (!_isExiting) MemoryOptimizer.TrimWorkingSet();
+            };
             _settingsWindow.Show();
         }
         else

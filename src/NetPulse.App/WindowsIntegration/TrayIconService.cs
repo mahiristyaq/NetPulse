@@ -12,6 +12,7 @@ public sealed class TrayIconService : IDisposable
     private readonly ToolStripMenuItem _showHideItem;
     private readonly ToolStripMenuItem _pauseResumeItem;
     private readonly ToolStripMenuItem _startupItem;
+    private readonly Dictionary<(ConnectionStatus Status, bool IsPaused, bool DarkTaskbar), Icon> _iconCache = new();
     private Icon? _currentIcon;
 
     public event EventHandler? ToggleMeterRequested;
@@ -49,7 +50,7 @@ public sealed class TrayIconService : IDisposable
         menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add(exitItem);
 
-        _currentIcon = CreateStatusIcon(ConnectionStatus.Connected, isPaused: false);
+        _currentIcon = GetOrCreateStatusIcon(ConnectionStatus.Connected, isPaused: false);
 
         _notifyIcon = new NotifyIcon
         {
@@ -99,10 +100,24 @@ public sealed class TrayIconService : IDisposable
         }
         _notifyIcon.Text = tooltip;
 
-        var oldIcon = _currentIcon;
-        _currentIcon = CreateStatusIcon(status, isPaused);
-        _notifyIcon.Icon = _currentIcon;
-        oldIcon?.Dispose();
+        var nextIcon = GetOrCreateStatusIcon(status, isPaused);
+        if (!ReferenceEquals(nextIcon, _currentIcon))
+        {
+            _currentIcon = nextIcon;
+            _notifyIcon.Icon = _currentIcon;
+        }
+    }
+
+    private Icon GetOrCreateStatusIcon(ConnectionStatus status, bool isPaused)
+    {
+        bool darkTaskbar = ThemeService.IsTaskbarDarkMode();
+        var key = (status, isPaused, darkTaskbar);
+        if (!_iconCache.TryGetValue(key, out var icon))
+        {
+            icon = CreateStatusIcon(status, isPaused, darkTaskbar);
+            _iconCache[key] = icon;
+        }
+        return icon;
     }
 
     public void ShowNotification(string title, string message, ToolTipIcon icon = ToolTipIcon.Info)
@@ -110,7 +125,7 @@ public sealed class TrayIconService : IDisposable
         _notifyIcon.ShowBalloonTip(3500, title, message, icon);
     }
 
-    private static Icon CreateStatusIcon(ConnectionStatus status, bool isPaused)
+    private static Icon CreateStatusIcon(ConnectionStatus status, bool isPaused, bool darkTaskbar)
     {
         using var bmp = new Bitmap(32, 32);
         using (var g = Graphics.FromImage(bmp))
@@ -118,7 +133,6 @@ public sealed class TrayIconService : IDisposable
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(Color.Transparent);
 
-            bool darkTaskbar = ThemeService.IsTaskbarDarkMode();
             Color baseColor = isPaused
                 ? Color.FromArgb(255, 160, 165, 175)
                 : status == ConnectionStatus.Disconnected
@@ -163,6 +177,11 @@ public sealed class TrayIconService : IDisposable
     {
         _notifyIcon.Visible = false;
         _notifyIcon.Dispose();
-        _currentIcon?.Dispose();
+        foreach (var icon in _iconCache.Values)
+        {
+            icon.Dispose();
+        }
+        _iconCache.Clear();
+        _currentIcon = null;
     }
 }
